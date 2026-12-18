@@ -1,0 +1,50 @@
+{
+  "title": "Sample Nightly Load",
+  "eyebrow": "SAMPLE · MADE-UP DATA",
+  "footer": "Made-up sample for the animated-flow-page skill. Built with Build-FlowPage.ps1.",
+  "legendDep": "Runs after the step before it",
+  "legendData": "Reads what the step before it wrote",
+  "help": [
+    "Each box is one step of the load. Its color is the status of the last run.",
+    "Select a box to see its jobs. A black arrow is run order and a blue arrow is a data hand-off.",
+    "Replay plays the runs back in order. A purple monster marks a step that failed."
+  ],
+  "lanes": ["Sources", "Nightly load"],
+  "tiles": [
+    { "label": "Extract", "value": "12 min", "sub": "8:00 PM to 8:12 PM", "status": "Success" },
+    { "label": "Load", "value": "Failed", "sub": "Step 20 ended in error", "status": "Error" },
+    { "label": "Reports", "value": "Running", "sub": "Since 9:05 PM", "status": "Executing" }
+  ],
+  "nodes": [
+    { "id": "SRC", "title": "Vendor file share", "line2": "daily files", "term": true, "lane": 0, "col": 0, "row": 0 },
+    { "id": "PULL", "title": "File Pull", "code": "STEP 01", "status": "Success", "lane": 0, "col": 1, "row": 0,
+      "start": "2026-12-17T19:50:00", "end": "2026-12-17T19:52:00", "description": "Copies the vendor files to the load folder.",
+      "jobs": [ { "step": 10, "name": "Copy files", "status": "Success", "start": "2026-12-17T19:50:00", "end": "2026-12-17T19:52:00", "agent": "HOST-A" } ] },
+    { "id": "EXT", "title": "Extract", "code": "STEP 02", "status": "Success", "lane": 1, "col": 0, "row": 0,
+      "start": "2026-12-17T20:00:00", "end": "2026-12-17T20:12:00",
+      "jobs": [ { "step": 10, "name": "Extract orders", "status": "Success", "start": "2026-12-17T20:00:00", "end": "2026-12-17T20:07:00", "agent": "HOST-A" },
+                { "step": 20, "name": "Extract customers", "status": "Success", "start": "2026-12-17T20:07:00", "end": "2026-12-17T20:12:00", "agent": "HOST-A" } ] },
+    { "id": "CLN", "title": "Clean", "code": "STEP 03", "status": "Success", "lane": 1, "col": 1, "row": 0,
+      "start": "2026-12-17T20:12:00", "end": "2026-12-17T20:30:00" },
+    { "id": "LOAD", "title": "Load Warehouse", "code": "STEP 04", "status": "Error", "lane": 1, "col": 2, "row": 0,
+      "start": "2026-12-17T20:30:00", "end": "2026-12-17T20:58:00", "notes": ["Load fact table ended as Error at 12/17 8:58 PM."],
+      "jobs": [ { "step": 10, "name": "Load dimensions", "status": "Success", "start": "2026-12-17T20:30:00", "end": "2026-12-17T20:41:00", "agent": "HOST-B" },
+                { "step": 20, "name": "Load fact table", "status": "Error", "start": "2026-12-17T20:41:00", "end": "2026-12-17T20:58:00", "agent": "HOST-B" } ] },
+    { "id": "AUD", "title": "Audit Counts", "code": "STEP 05", "status": "Success", "lane": 1, "col": 1, "row": 1,
+      "start": "2026-12-17T20:31:00", "end": "2026-12-17T20:36:00" },
+    { "id": "RPT", "title": "Reports", "code": "STEP 06", "status": "Executing", "progress": 0.4, "lane": 1, "col": 3, "row": 0,
+      "start": "2026-12-17T21:05:00" },
+    { "id": "ARC", "title": "Archive", "code": "STEP 07", "status": "Waiting", "line2": "Waiting for Reports", "lane": 1, "col": 3, "row": 1 }
+  ],
+  "edges": [
+    { "from": "SRC", "to": "PULL", "kind": "data", "evidence": "File Pull copies the daily files from the vendor share." },
+    { "from": "PULL", "to": "EXT", "kind": "data", "evidence": "Extract reads the files that File Pull copied." },
+    { "from": "EXT", "to": "CLN" },
+    { "from": "CLN", "to": "LOAD" },
+    { "from": "CLN", "to": "AUD" },
+    { "from": "LOAD", "to": "RPT" },
+    { "from": "RPT", "to": "ARC" }
+  ],
+  "to": "2026-12-17T21:12:00",
+  "updated": "12/17 9:12 PM"
+}
